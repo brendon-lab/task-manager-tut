@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="page-head">
+      <h1>Task Manager</h1>
+      <p>Keep your to-dos organized with a simple accessible task tracker. Add tasks, mark them complete, and remove them when finished.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="taskFormTitle">
+        <h2 id="taskFormTitle" class="sr-only">Add a new task</h2>
+        <form id="taskForm" class="task-form" aria-describedby="taskFormHelp">
+          <div class="form-field">
+            <label class="sr-only" for="taskInput">Task description</label>
+            <input type="text" id="taskInput" placeholder="Enter a new task" autocomplete="off" required>
+          </div>
+          <div class="form-field">
+            <label class="sr-only" for="taskDueDate">Due date</label>
+            <input type="text" id="taskDueDate" class="date-input" placeholder="Due date" autocomplete="off" aria-label="Due date" />
+          </div>
+          <button type="submit">Add Task</button>
+        </form>
+        <div id="datePicker" class="date-picker" hidden></div>
+        <p id="taskFormHelp" class="form-help">Add a description and optional due date for each task.</p>
+      </section>
+
+      <section class="task-board" aria-labelledby="taskBoardTitle">
+        <header>
+          <div>
+            <h2 id="taskBoardTitle">Your tasks</h2>
+            <p class="meta"><span id="taskCount">0</span> tasks in your list</p>
+          </div>
+          <p class="meta" id="statusMessage">Task list is empty.</p>
+        </header>
+
+        <div class="task-controls">
+          <div role="group" aria-label="Filter tasks">
+            <button type="button" data-filter="all" class="filter-button" aria-pressed="true">All</button>
+            <button type="button" data-filter="active" class="filter-button" aria-pressed="false">Active</button>
+            <button type="button" data-filter="completed" class="filter-button" aria-pressed="false">Completed</button>
+          </div>
+          <button type="button" data-action="clear-completed" class="clear-button">Clear completed</button>
+          <button type="button" id="themeToggle" class="theme-toggle-button" aria-pressed="false">Dark mode</button>
+        </div>
+        <p class="task-board-note">Drag tasks to reorder them.</p>
+
+        <ul id="taskList" class="task-list" aria-live="polite"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

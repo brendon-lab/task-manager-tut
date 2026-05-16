@@ -1,0 +1,650 @@
+/* Task Manager styles */
+:root {
+  color-scheme: dark light;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #1f2937;
+  background: #f8fafc;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at top, #e0f2fe 0%, #f8fafc 45%, #eff6ff 100%);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.page-head {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: -0.04em;
+}
+
+.page-head p {
+  margin: 0;
+  color: #475569;
+  max-width: 42rem;
+}
+
+.task-form {
+  display: grid;
+  gap: 0.75rem;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) auto;
+}
+
+.form-field {
+  display: grid;
+}
+
+.form-help {
+  margin: 0.5rem 0 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 760px) {
+  .task-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.task-form input[type='text'],
+.date-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.85rem;
+  background: #ffffff;
+  color: #0f172a;
+  caret-color: #0f172a;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-form input[type='text']::placeholder,
+.date-input::placeholder {
+  color: #94a3b8;
+}
+
+.task-form input[type='text']:focus,
+.date-input:focus {
+  outline: 3px solid rgba(59, 130, 246, 0.5);
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.18);
+}
+
+.task-form input[type='text']::placeholder {
+  color: #94a3b8;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.task-form input[type='text']:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+}
+
+.task-form button {
+  min-width: 10rem;
+  padding: 0.95rem 1.15rem;
+  border: none;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.task-form button:hover,
+.task-form button:focus-visible {
+  transform: translateY(-1px);
+  filter: saturate(1.15);
+}
+
+.task-form button:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.35);
+  outline-offset: 3px;
+}
+
+.task-board {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 70px rgba(15, 23, 42, 0.08);
+  padding: 1.25rem;
+}
+
+.task-board header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.task-board header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.task-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.filter-button {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  border-radius: 0.85rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-button:hover,
+.filter-button:focus-visible {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.filter-button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.clear-button {
+  border: 1px solid transparent;
+  background: #f1f5f9;
+  color: #475569;
+  border-radius: 0.85rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.clear-button:hover,
+.clear-button:focus-visible {
+  background: #e2e8f0;
+  color: #1e40af;
+}
+
+.clear-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.task-board header .meta {
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.task-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1rem 1rem 0.95rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+}
+
+.task-item.dragging {
+  opacity: 0.45;
+}
+
+.task-item.drag-over {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.85rem;
+  background: #e2e8f0;
+  color: #1e293b;
+  cursor: grab;
+}
+
+.date-picker {
+  position: absolute;
+  z-index: 20;
+  width: 18.5rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: #ffffff;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+  pointer-events: auto;
+}
+
+.date-picker header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.date-picker header button {
+  background: transparent;
+  border: none;
+  color: #475569;
+  padding: 0.35rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.date-picker header button:hover,
+.date-picker header button:focus-visible {
+  background: #eff6ff;
+}
+
+.date-picker header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.date-picker .grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+.date-picker .day {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 0.65rem;
+  border: none;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.date-picker .day:hover,
+.date-picker .day:focus-visible {
+  background: #eff6ff;
+  color: #1d4ed8;
+  outline: none;
+}
+
+.date-picker .day.selected {
+  background: #0ea5e9;
+  color: #ffffff;
+}
+
+.date-picker .day.disabled {
+  color: #cbd5e1;
+  cursor: default;
+}
+
+.date-picker .week-day {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.drag-handle:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.5);
+  outline-offset: 2px;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.task-board-note {
+  margin: 0.75rem 0 0 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.task-control {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.task-control input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: #2563eb;
+}
+
+.task-actions button.clear-date-button {
+  color: #1f2937;
+  background: #e2e8f0;
+}
+
+.task-actions button.clear-date-button:hover,
+.task-actions button.clear-date-button:focus-visible {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+.task-label {
+  margin: 0;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.task-item.completed .task-label {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+.task-item .task-meta {
+  color: #64748b;
+  font-size: 0.92rem;
+  display: inline-block;
+}
+
+.task-item .task-meta .due-date {
+  display: block;
+  margin-top: 0.35rem;
+  color: #475569;
+}
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+.task-actions button {
+  border: none;
+  background: transparent;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.85rem;
+  cursor: pointer;
+  color: #475569;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.task-actions button.move-button {
+  min-width: 3rem;
+}
+
+.task-actions button.move-button:hover,
+.task-actions button.move-button:focus-visible {
+  background: rgba(16, 185, 129, 0.08);
+  color: #047857;
+}
+
+.task-actions button.save-button {
+  color: #0f172a;
+}
+
+.task-actions button.cancel-button {
+  color: #475569;
+}
+
+.task-actions button.cancel-button:hover,
+.task-actions button.cancel-button:focus-visible {
+  color: #b91c1c;
+}
+
+.task-actions button:hover,
+.task-actions button:focus-visible {
+  background: rgba(59, 130, 246, 0.08);
+  color: #1d4ed8;
+}
+
+.task-actions button:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.35);
+  outline-offset: 2px;
+}
+
+.task-edit-input {
+  flex: 1;
+  min-width: 14rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.85rem;
+  background: #ffffff;
+  color: #0f172a;
+  caret-color: #0f172a;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-edit-input::placeholder {
+  color: #94a3b8;
+}
+
+.task-edit-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+}
+
+.task-actions .cancel-button {
+  color: #475569;
+}
+
+.task-actions .cancel-button:hover,
+.task-actions .cancel-button:focus-visible {
+  color: #b91c1c;
+}
+
+.empty-state {
+  padding: 2rem 1rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 1rem;
+  color: #475569;
+  text-align: center;
+  background: #fff;
+}
+
+@media (max-width: 620px) {
+  .task-form {
+    grid-template-columns: 1fr;
+  }
+
+  .task-form button {
+    width: 100%;
+  }
+
+  .task-item {
+    grid-template-columns: 1fr;
+  }
+
+  .task-actions {
+    justify-content: flex-end;
+  }
+}
+
+.theme-toggle-button {
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
+  border-radius: 0.85rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle-button:hover,
+.theme-toggle-button:focus-visible {
+  background: #e2e8f0;
+  color: #1e40af;
+}
+
+body.dark-theme {
+  color: #e2e8f0;
+  background: radial-gradient(circle at top, #0b1120 0%, #111827 45%, #0f172a 100%);
+}
+
+body.dark-theme .page-head p,
+body.dark-theme .form-help,
+body.dark-theme .task-board header .meta,
+body.dark-theme .task-board-note,
+body.dark-theme .task-item .task-meta,
+body.dark-theme .task-item .task-meta .due-date {
+  color: #cbd5e1;
+}
+
+body.dark-theme .task-form input[type='text'],
+body.dark-theme .date-input,
+body.dark-theme .task-edit-input {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+body.dark-theme .task-form input[type='text']::placeholder,
+body.dark-theme .date-input::placeholder,
+body.dark-theme .task-edit-input::placeholder {
+  color: #94a3b8;
+}
+
+body.dark-theme .task-board {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: #334155;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-theme .task-item {
+  background: #111827;
+  border-color: #334155;
+}
+
+body.dark-theme .task-item.drag-over {
+  background: #1f2937;
+  border-color: #475569;
+}
+
+body.dark-theme .filter-button {
+  background: #0f172a;
+  color: #cbd5e1;
+  border-color: #334155;
+}
+
+body.dark-theme .filter-button:hover,
+body.dark-theme .filter-button:focus-visible {
+  background: #111827;
+  border-color: #475569;
+  color: #7dd3fc;
+}
+
+body.dark-theme .filter-button[aria-pressed='true'] {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+}
+
+body.dark-theme .clear-button,
+body.dark-theme .theme-toggle-button {
+  background: #14243b;
+  color: #cbd5e1;
+  border-color: #334155;
+}
+
+body.dark-theme .clear-button:hover,
+body.dark-theme .theme-toggle-button:hover,
+body.dark-theme .clear-button:focus-visible,
+body.dark-theme .theme-toggle-button:focus-visible {
+  background: #1f2f4f;
+  color: #93c5fd;
+}
+
+body.dark-theme .task-actions button {
+  color: #cbd5e1;
+}
+
+body.dark-theme .task-actions button:hover,
+body.dark-theme .task-actions button:focus-visible {
+  background: rgba(96, 165, 250, 0.12);
+  color: #93c5fd;
+}
+
+body.dark-theme .drag-handle {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+body.dark-theme .date-picker {
+  background: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-theme .date-picker header button {
+  color: #cbd5e1;
+}
+
+body.dark-theme .date-picker .day {
+  color: #cbd5e1;
+}
+
+body.dark-theme .date-picker .day:hover,
+body.dark-theme .date-picker .day:focus-visible {
+  background: #111827;
+  color: #93c5fd;
+}
+
+body.dark-theme .date-picker .day.selected {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+body.dark-theme .empty-state {
+  background: #111827;
+  border-color: #334155;
+  color: #cbd5e1;
+}
