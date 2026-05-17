@@ -16,6 +16,7 @@ let currentFilter = DEFAULT_FILTER;
 let currentTheme = 'light';
 let activeDateInput = null;
 let pickerMonth = new Date();
+let expandedSubtasksTasks = new Set();
 
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
@@ -335,7 +336,7 @@ function createTaskElement(task, index, tasks) {
 
   const subtasksContainer = document.createElement('div');
   subtasksContainer.className = 'subtasks-container';
-  subtasksContainer.hidden = true;
+  subtasksContainer.hidden = !expandedSubtasksTasks.has(task.id);
   item.append(subtasksContainer);
 
   function renderSubtasks() {
@@ -556,6 +557,11 @@ function createTaskElement(task, index, tasks) {
 
   toggleSubtasksButton.addEventListener('click', () => {
     subtasksContainer.hidden = !subtasksContainer.hidden;
+    if (subtasksContainer.hidden) {
+      expandedSubtasksTasks.delete(task.id);
+    } else {
+      expandedSubtasksTasks.add(task.id);
+    }
     const tasks = loadTasks();
     const currentTask = tasks.find((t) => t.id === task.id);
     if (currentTask) {
