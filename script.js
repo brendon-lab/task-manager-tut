@@ -342,6 +342,27 @@ function createTaskElement(task, index, tasks) {
   function renderSubtasks() {
     subtasksContainer.innerHTML = '';
 
+    const subtaskHeader = document.createElement('div');
+    subtaskHeader.className = 'subtask-header';
+
+    const subtaskTitle = document.createElement('h3');
+    subtaskTitle.className = 'subtask-title';
+    subtaskTitle.textContent = 'Subtasks';
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'close-subtasks-button';
+    closeButton.textContent = '✕';
+    closeButton.setAttribute('aria-label', `Close subtasks for ${task.text}`);
+    closeButton.addEventListener('click', () => {
+      subtasksContainer.hidden = true;
+      expandedSubtasksTasks.delete(task.id);
+      toggleSubtasksButton.textContent = `Sub (${task.subtasks?.length || 0})`;
+    });
+
+    subtaskHeader.append(subtaskTitle, closeButton);
+    subtasksContainer.append(subtaskHeader);
+
     const subtasksList = document.createElement('ul');
     subtasksList.className = 'subtask-list';
 
@@ -556,11 +577,21 @@ function createTaskElement(task, index, tasks) {
   });
 
   toggleSubtasksButton.addEventListener('click', () => {
-    subtasksContainer.hidden = !subtasksContainer.hidden;
-    if (subtasksContainer.hidden) {
+    if (!subtasksContainer.hidden) {
+      // Closing - just hide and remove from set
+      subtasksContainer.hidden = true;
       expandedSubtasksTasks.delete(task.id);
     } else {
+      // Opening - close any other open subtasks first
+      expandedSubtasksTasks.forEach((openTaskId) => {
+        const openTaskElement = document.querySelector(`[data-id="${openTaskId}"] .subtasks-container`);
+        if (openTaskElement && openTaskElement !== subtasksContainer) {
+          openTaskElement.hidden = true;
+        }
+      });
+      expandedSubtasksTasks.clear();
       expandedSubtasksTasks.add(task.id);
+      subtasksContainer.hidden = false;
     }
     const tasks = loadTasks();
     const currentTask = tasks.find((t) => t.id === task.id);

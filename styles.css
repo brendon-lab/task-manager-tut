@@ -658,6 +658,47 @@ body.dark-theme .empty-state {
   border: 1px solid rgba(148, 163, 184, 0.15);
 }
 
+.subtask-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.subtask-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.close-subtasks-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #64748b;
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.close-subtasks-button:hover,
+.close-subtasks-button:focus-visible {
+  background: rgba(148, 163, 184, 0.15);
+  color: #0f172a;
+}
+
+.close-subtasks-button:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.35);
+  outline-offset: 1px;
+}
+
 .subtask-list {
   list-style: none;
   margin: 0 0 1rem 0;
@@ -831,6 +872,20 @@ body.dark-theme .subtask-label {
 
 body.dark-theme .subtask-meta {
   color: #cbd5e1;
+}
+
+body.dark-theme .subtask-title {
+  color: #e2e8f0;
+}
+
+body.dark-theme .close-subtasks-button {
+  color: #94a3b8;
+}
+
+body.dark-theme .close-subtasks-button:hover,
+body.dark-theme .close-subtasks-button:focus-visible {
+  background: rgba(148, 163, 184, 0.15);
+  color: #e2e8f0;
 }
 
 body.dark-theme .subtask-form {
