@@ -30,6 +30,17 @@ if (themeToggle) {
   themeToggle.addEventListener('click', toggleTheme);
 }
 
+function normalizeSubtasks(subtasks) {
+  if (!Array.isArray(subtasks)) return [];
+  return subtasks.map((st) => ({
+    id: String(st.id ?? Date.now()),
+    text: st.text ?? '',
+    completed: Boolean(st.completed),
+    dueDate: st.dueDate ?? '',
+    createdAt: st.createdAt ?? new Date().toISOString(),
+  }));
+}
+
 function loadTasks() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -43,6 +54,7 @@ function loadTasks() {
         completed: Boolean(task.completed),
         dueDate: task.dueDate ?? '',
         createdAt: task.createdAt ?? new Date().toISOString(),
+        subtasks: normalizeSubtasks(task.subtasks),
       }));
     }
 
@@ -56,6 +68,7 @@ function loadTasks() {
           completed: Boolean(task.completed),
           dueDate: task.dueDate ?? '',
           createdAt: task.createdAt ?? new Date().toISOString(),
+          subtasks: normalizeSubtasks(task.subtasks),
         }));
       }
       return parsed.items;
@@ -310,9 +323,156 @@ function createTaskElement(task, index, tasks) {
   deleteButton.textContent = 'Delete';
   deleteButton.setAttribute('aria-label', `Delete task ${task.text}`);
 
-  actions.append(dragHandle, moveUpButton, moveDownButton, editButton, cancelButton, clearDueDateButton, deleteButton);
+  const toggleSubtasksButton = document.createElement('button');
+  toggleSubtasksButton.type = 'button';
+  toggleSubtasksButton.textContent = `Sub (${task.subtasks?.length || 0})`;
+  toggleSubtasksButton.className = 'toggle-subtasks-button';
+  toggleSubtasksButton.setAttribute('aria-label', `Show/hide subtasks for ${task.text}`);
+
+  actions.append(dragHandle, moveUpButton, moveDownButton, editButton, cancelButton, clearDueDateButton, toggleSubtasksButton, deleteButton);
 
   item.append(control, actions);
+
+  const subtasksContainer = document.createElement('div');
+  subtasksContainer.className = 'subtasks-container';
+  subtasksContainer.hidden = true;
+  item.append(subtasksContainer);
+
+  function renderSubtasks() {
+    subtasksContainer.innerHTML = '';
+
+    const subtasksList = document.createElement('ul');
+    subtasksList.className = 'subtask-list';
+
+    if (!task.subtasks || task.subtasks.length === 0) {
+      const emptyMessage = document.createElement('li');
+      emptyMessage.className = 'empty-subtasks';
+      emptyMessage.textContent = 'No subtasks yet.';
+      subtasksList.append(emptyMessage);
+    } else {
+      task.subtasks.forEach((subtask) => {
+        const subtaskItem = document.createElement('li');
+        subtaskItem.className = `subtask-item${subtask.completed ? ' completed' : ''}`;
+        subtaskItem.dataset.subtaskId = subtask.id;
+
+        const subtaskControl = document.createElement('div');
+        subtaskControl.className = 'subtask-control';
+
+        const subtaskCheckbox = document.createElement('input');
+        subtaskCheckbox.type = 'checkbox';
+        subtaskCheckbox.checked = subtask.completed;
+        subtaskCheckbox.id = `subtask-${task.id}-${subtask.id}`;
+        subtaskCheckbox.setAttribute('aria-label', `Mark subtask ${subtask.text} as completed`);
+
+        const subtaskLabel = document.createElement('label');
+        subtaskLabel.htmlFor = subtaskCheckbox.id;
+        subtaskLabel.className = 'subtask-label';
+        subtaskLabel.textContent = subtask.text;
+
+        const subtaskMeta = document.createElement('p');
+        subtaskMeta.className = 'subtask-meta';
+        subtaskMeta.textContent = subtask.completed ? 'Completed' : 'Open';
+        if (subtask.dueDate) {
+          const subtaskDueDate = document.createElement('span');
+          subtaskDueDate.className = 'due-date';
+          subtaskDueDate.textContent = `Due ${formatDueDate(subtask.dueDate)}`;
+          subtaskMeta.append(subtaskDueDate);
+        }
+
+        subtaskControl.append(subtaskCheckbox, subtaskLabel, subtaskMeta);
+
+        const subtaskActions = document.createElement('div');
+        subtaskActions.className = 'subtask-actions';
+
+        const editSubtaskButton = document.createElement('button');
+        editSubtaskButton.type = 'button';
+        editSubtaskButton.textContent = 'Edit';
+        editSubtaskButton.className = 'edit-subtask-button';
+        editSubtaskButton.setAttribute('aria-label', `Edit subtask ${subtask.text}`);
+
+        const deleteSubtaskButton = document.createElement('button');
+        deleteSubtaskButton.type = 'button';
+        deleteSubtaskButton.textContent = 'Delete';
+        deleteSubtaskButton.className = 'delete-subtask-button';
+        deleteSubtaskButton.setAttribute('aria-label', `Delete subtask ${subtask.text}`);
+
+        subtaskActions.append(editSubtaskButton, deleteSubtaskButton);
+        subtaskItem.append(subtaskControl, subtaskActions);
+
+        subtaskCheckbox.addEventListener('change', () => toggleSubtaskCompleted(task.id, subtask.id));
+        editSubtaskButton.addEventListener('click', () => editSubtask(task.id, subtask.id));
+        deleteSubtaskButton.addEventListener('click', () => removeSubtask(task.id, subtask.id));
+
+        subtasksList.append(subtaskItem);
+      });
+    }
+
+    subtasksContainer.append(subtasksList);
+
+    const subtaskForm = document.createElement('div');
+    subtaskForm.className = 'subtask-form';
+
+    const subtaskInputWrapper = document.createElement('div');
+    subtaskInputWrapper.className = 'subtask-input-wrapper';
+
+    const subtaskTextInput = document.createElement('input');
+    subtaskTextInput.type = 'text';
+    subtaskTextInput.className = 'subtask-input';
+    subtaskTextInput.placeholder = 'Add a subtask...';
+    subtaskTextInput.setAttribute('aria-label', `Add subtask to ${task.text}`);
+
+    const subtaskDueDateInput = document.createElement('input');
+    subtaskDueDateInput.type = 'text';
+    subtaskDueDateInput.className = 'date-input subtask-date-input';
+    subtaskDueDateInput.placeholder = 'Due date';
+    subtaskDueDateInput.setAttribute('aria-label', `Due date for new subtask in ${task.text}`);
+
+    const addSubtaskBtn = document.createElement('button');
+    addSubtaskBtn.type = 'button';
+    addSubtaskBtn.textContent = 'Add';
+    addSubtaskBtn.className = 'add-subtask-button';
+
+    subtaskInputWrapper.append(subtaskTextInput, subtaskDueDateInput, addSubtaskBtn);
+    subtaskForm.append(subtaskInputWrapper);
+
+    subtasksContainer.append(subtaskForm);
+
+    subtaskDueDateInput.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      showDatePickerFor(subtaskDueDateInput);
+      subtaskDueDateInput.focus();
+    });
+
+    addSubtaskBtn.addEventListener('click', () => {
+      const text = subtaskTextInput.value.trim();
+      const dueDate = subtaskDueDateInput.value;
+
+      if (!text) {
+        subtaskTextInput.focus();
+        return;
+      }
+
+      if (dueDate && task.dueDate && dueDate > task.dueDate) {
+        alert('Subtask due date cannot be later than the task due date.');
+        subtaskDueDateInput.focus();
+        return;
+      }
+
+      addSubtask(task.id, text, dueDate);
+      subtaskTextInput.value = '';
+      subtaskDueDateInput.value = '';
+      subtaskTextInput.focus();
+    });
+
+    subtaskTextInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addSubtaskBtn.click();
+      }
+    });
+  }
+
+  renderSubtasks();
 
   function exitEditMode() {
     label.hidden = false;
@@ -392,6 +552,16 @@ function createTaskElement(task, index, tasks) {
   clearDueDateButton.addEventListener('click', () => {
     editDueInput.value = '';
     editDueInput.focus();
+  });
+
+  toggleSubtasksButton.addEventListener('click', () => {
+    subtasksContainer.hidden = !subtasksContainer.hidden;
+    const tasks = loadTasks();
+    const currentTask = tasks.find((t) => t.id === task.id);
+    if (currentTask) {
+      task.subtasks = currentTask.subtasks;
+      renderSubtasks();
+    }
   });
 
   deleteButton.addEventListener('click', () => removeTask(task.id));
@@ -500,6 +670,88 @@ function formatDueDate(value) {
   }
 }
 
+function addSubtask(taskId, text, dueDate) {
+  const tasks = loadTasks();
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task) return;
+
+  if (!task.subtasks) task.subtasks = [];
+
+  const newSubtask = {
+    id: Date.now().toString(),
+    text: text.trim(),
+    completed: false,
+    dueDate: dueDate || '',
+    createdAt: new Date().toISOString(),
+  };
+
+  task.subtasks.push(newSubtask);
+  saveTasks(tasks);
+  renderTasks();
+}
+
+function updateSubtask(taskId, subtaskId, updatedText, updatedDueDate) {
+  const tasks = loadTasks();
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task || !task.subtasks) return;
+
+  const subtask = task.subtasks.find((st) => st.id === subtaskId);
+  if (!subtask) return;
+
+  subtask.text = updatedText.trim();
+  subtask.dueDate = updatedDueDate;
+  subtask.updatedAt = new Date().toISOString();
+
+  saveTasks(tasks);
+  renderTasks();
+}
+
+function removeSubtask(taskId, subtaskId) {
+  const tasks = loadTasks();
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task || !task.subtasks) return;
+
+  task.subtasks = task.subtasks.filter((st) => st.id !== subtaskId);
+  saveTasks(tasks);
+  renderTasks();
+}
+
+function toggleSubtaskCompleted(taskId, subtaskId) {
+  const tasks = loadTasks();
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task || !task.subtasks) return;
+
+  const subtask = task.subtasks.find((st) => st.id === subtaskId);
+  if (subtask) {
+    subtask.completed = !subtask.completed;
+    saveTasks(tasks);
+    renderTasks();
+  }
+}
+
+function editSubtask(taskId, subtaskId) {
+  const tasks = loadTasks();
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task || !task.subtasks) return;
+
+  const subtask = task.subtasks.find((st) => st.id === subtaskId);
+  if (!subtask) return;
+
+  const newText = prompt('Edit subtask:', subtask.text);
+  if (newText === null) return;
+
+  const newDueDate = prompt('Edit due date (YYYY-MM-DD):', subtask.dueDate);
+  if (newDueDate === null) return;
+
+  if (newDueDate && task.dueDate && newDueDate > task.dueDate) {
+    alert('Subtask due date cannot be later than the task due date.');
+    return;
+  }
+
+  updateSubtask(taskId, subtaskId, newText, newDueDate);
+}
+
+
 function getFilteredTasks(tasks) {
   return tasks.filter((task) => {
     if (currentFilter === 'active') return !task.completed;
@@ -567,6 +819,7 @@ function addTask(text, dueDate) {
     completed: false,
     dueDate: dueDate || '',
     createdAt: new Date().toISOString(),
+    subtasks: [],
   };
   tasks.unshift(newTask);
   saveTasks(tasks);

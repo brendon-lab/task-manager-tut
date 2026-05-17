@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subtasks Feature Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    .test { margin: 1rem 0; padding: 1rem; border: 1px solid #ccc; border-radius: 5px; }
+    .pass { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+    .fail { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+    .test h3 { margin-top: 0; }
+    button { padding: 0.5rem 1rem; margin: 0.5rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Subtasks Feature Test Suite</h1>
+  
+  <div id="tests"></div>
+  
+  <div style="margin-top: 2rem;">
+    <button onclick="runAllTests()">Run All Tests</button>
+    <button onclick="runInteractiveTest()">Open Interactive App</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'taskManagerTasks';
+    
+    function clearStorage() {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    
+    function normalizeSubtasks(subtasks) {
+      if (!Array.isArray(subtasks)) return [];
+      return subtasks.map((st) => ({
+        id: String(st.id ?? Date.now()),
+        text: st.text ?? '',
+        completed: Boolean(st.completed),
+        dueDate: st.dueDate ?? '',
+        createdAt: st.createdAt ?? new Date().toISOString(),
+      }));
+    }
+    
+    function loadTasks() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) return [];
+        const parsed = JSON.parse(stored);
+
+        if (Array.isArray(parsed)) {
+          return parsed.map((task) => ({
+            id: String(task.id ?? Date.now()),
+            text: task.text ?? '',
+            completed: Boolean(task.completed),
+            dueDate: task.dueDate ?? '',
+            createdAt: task.createdAt ?? new Date().toISOString(),
+            subtasks: normalizeSubtasks(task.subtasks),
+          }));
+        }
+
+        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.items)) {
+          return parsed.items;
+        }
+
+        return [];
+      } catch (error) {
+        console.warn('Unable to load tasks from storage', error);
+        return [];
+      }
+    }
+    
+    function saveTasks(tasks) {
+      const payload = {
+        version: 2,
+        filter: 'all',
+        theme: 'light',
+        updatedAt: new Date().toISOString(),
+        items: tasks,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+    
+    function addTask(text, dueDate) {
+      const tasks = loadTasks();
+      const newTask = {
+        id: Date.now().toString(),
+        text: text.trim(),
+        completed: false,
+        dueDate: dueDate || '',
+        createdAt: new Date().toISOString(),
+        subtasks: [],
+      };
+      tasks.unshift(newTask);
+      saveTasks(tasks);
+      return newTask;
+    }
+    
+    function addSubtask(taskId, text, dueDate) {
+      const tasks = loadTasks();
+      const task = tasks.find((t) => t.id === taskId);
+      if (!task) return null;
+
+      if (!task.subtasks) task.subtasks = [];
+
+      const newSubtask = {
+        id: Date.now().toString(),
+        text: text.trim(),
+        completed: false,
+        dueDate: dueDate || '',
+        createdAt: new Date().toISOString(),
+      };
+
+      task.subtasks.push(newSubtask);
+      saveTasks(tasks);
+      return newSubtask;
+    }
+    
+    function renderTest(name, passed, message) {
+      const testsDiv = document.getElementById('tests');
+      const testDiv = document.createElement('div');
+      testDiv.className = `test ${passed ? 'pass' : 'fail'}`;
+      testDiv.innerHTML = `<h3>${passed ? '✓' : '✗'} ${name}</h3><p>${message}</p>`;
+      testsDiv.appendChild(testDiv);
+    }
+    
+    function test1() {
+      clearStorage();
+      const task = addTask('Main Task', '2025-12-31');
+      const passed = task && task.text === 'Main Task' && task.subtasks && Array.isArray(task.subtasks);
+      renderTest('Create task with subtasks array', passed, 
+        `Task created with id=${task?.id}, text="${task?.text}", subtasks=${JSON.stringify(task?.subtasks)}`);
+    }
+    
+    function test2() {
+      clearStorage();
+      const task = addTask('Main Task', '2025-12-31');
+      const subtask = addSubtask(task.id, 'Subtask 1', '2025-12-25');
+      const passed = subtask && subtask.text === 'Subtask 1' && !subtask.completed;
+      renderTest('Add subtask to task', passed,
+        `Subtask created with id=${subtask?.id}, text="${subtask?.text}", completed=${subtask?.completed}`);
+    }
+    
+    function test3() {
+      clearStorage();
+      const task = addTask('Main Task', '2025-12-31');
+      const subtask1 = addSubtask(task.id, 'Subtask 1', '2025-12-20');
+      const subtask2 = addSubtask(task.id, 'Subtask 2', '2025-12-25');
+      const tasks = loadTasks();
+      const loadedTask = tasks[0];
+      const passed = loadedTask.subtasks.length === 2;
+      renderTest('Persist multiple subtasks', passed,
+        `Loaded task has ${loadedTask?.subtasks?.length} subtasks: ${loadedTask?.subtasks?.map(s => s.text).join(', ')}`);
+    }
+    
+    function test4() {
+      clearStorage();
+      const task = addTask('Main Task', '2025-12-31');
+      const subtask = addSubtask(task.id, 'Subtask', '2025-12-25');
+      const tasks = loadTasks();
+      const passed = tasks.length === 1 && tasks[0].subtasks.length === 1 && tasks[0].subtasks[0].dueDate === '2025-12-25';
+      renderTest('Subtask due date persisted', passed,
+        `Subtask due date: "${tasks[0].subtasks[0]?.dueDate}"`);
+    }
+    
+    function test5() {
+      clearStorage();
+      const task = addTask('Main Task', '2025-12-31');
+      const subtask1 = addSubtask(task.id, 'Subtask 1', '2025-12-20');
+      const subtask2 = addSubtask(task.id, 'Subtask 2', '2025-12-25');
+      const tasks = loadTasks();
+      const passed = tasks[0].subtasks[0].dueDate <= task.dueDate && tasks[0].subtasks[1].dueDate <= task.dueDate;
+      renderTest('Subtask due dates not later than task due date', passed,
+        `Task due: ${task.dueDate}, Subtask 1 due: ${tasks[0].subtasks[0].dueDate}, Subtask 2 due: ${tasks[0].subtasks[1].dueDate}`);
+    }
+    
+    function test6() {
+      clearStorage();
+      const task = addTask('Task without due date', '');
+      const subtask = addSubtask(task.id, 'Subtask', '2025-12-25');
+      const tasks = loadTasks();
+      const passed = tasks[0].subtasks.length === 1 && tasks[0].dueDate === '';
+      renderTest('Subtask with due date, task without', passed,
+        `Task has no due date but has ${tasks[0].subtasks.length} subtask(s)`);
+    }
+    
+    function test7() {
+      clearStorage();
+      const task = addTask('Main Task', '2025-12-31');
+      const subtask1 = addSubtask(task.id, 'Subtask 1', '2025-12-20');
+      const subtask2 = addSubtask(task.id, 'Subtask 2', '2025-12-25');
+      const tasks = loadTasks();
+      const passed = tasks[0].subtasks.length === 2 && tasks[0].subtasks[0].text === 'Subtask 1' && tasks[0].subtasks[1].text === 'Subtask 2';
+      renderTest('Multiple subtasks maintain order', passed,
+        `Subtasks in order: ${tasks[0].subtasks.map(s => s.text).join(' → ')}`);
+    }
+    
+    function runAllTests() {
+      document.getElementById('tests').innerHTML = '';
+      test1();
+      test2();
+      test3();
+      test4();
+      test5();
+      test6();
+      test7();
+    }
+    
+    function runInteractiveTest() {
+      window.open('http://localhost:8000/index.html', '_blank');
+    }
+  </script>
+</body>
+</html>

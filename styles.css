@@ -648,3 +648,232 @@ body.dark-theme .empty-state {
   border-color: #334155;
   color: #cbd5e1;
 }
+
+.subtasks-container {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(30, 41, 59, 0.25);
+  border-radius: 0.85rem;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.subtask-list {
+  list-style: none;
+  margin: 0 0 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.subtask-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+}
+
+.subtask-item.completed .subtask-label {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+.empty-subtasks {
+  padding: 0.75rem;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+.subtask-control {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.subtask-control input[type='checkbox'] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #2563eb;
+}
+
+.subtask-label {
+  margin: 0;
+  font-weight: 500;
+  color: #0f172a;
+  font-size: 0.95rem;
+}
+
+.subtask-meta {
+  color: #64748b;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.subtask-actions {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: flex-end;
+}
+
+.subtask-actions button {
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  color: #475569;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.subtask-actions button:hover,
+.subtask-actions button:focus-visible {
+  background: rgba(59, 130, 246, 0.08);
+  color: #1d4ed8;
+}
+
+.subtask-form {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+}
+
+.subtask-input-wrapper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.subtask-input,
+.subtask-date-input {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.subtask-input::placeholder,
+.subtask-date-input::placeholder {
+  color: #94a3b8;
+}
+
+.subtask-input:focus,
+.subtask-date-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+
+.add-subtask-button {
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 0.65rem;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.add-subtask-button:hover,
+.add-subtask-button:focus-visible {
+  transform: translateY(-1px);
+  filter: saturate(1.1);
+}
+
+.toggle-subtasks-button {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  background: #f0fdf4;
+  color: #065f46;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.toggle-subtasks-button:hover,
+.toggle-subtasks-button:focus-visible {
+  background: #dcfce7;
+  border-color: #6ee7b7;
+  color: #047857;
+}
+
+@media (max-width: 620px) {
+  .subtask-input-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .subtask-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.dark-theme .subtask-item {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+body.dark-theme .subtask-label {
+  color: #e2e8f0;
+}
+
+body.dark-theme .subtask-meta {
+  color: #cbd5e1;
+}
+
+body.dark-theme .subtask-form {
+  background: #111827;
+  border-color: #334155;
+}
+
+body.dark-theme .subtask-input,
+body.dark-theme .subtask-date-input {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+body.dark-theme .subtask-input::placeholder,
+body.dark-theme .subtask-date-input::placeholder {
+  color: #64748b;
+}
+
+body.dark-theme .subtask-actions button {
+  color: #cbd5e1;
+}
+
+body.dark-theme .subtask-actions button:hover,
+body.dark-theme .subtask-actions button:focus-visible {
+  background: rgba(96, 165, 250, 0.12);
+  color: #93c5fd;
+}
+
+body.dark-theme .toggle-subtasks-button {
+  background: #064e3b;
+  border-color: #047857;
+  color: #d1fae5;
+}
+
+body.dark-theme .toggle-subtasks-button:hover,
+body.dark-theme .toggle-subtasks-button:focus-visible {
+  background: #065f46;
+  border-color: #10b981;
+  color: #a7f3d0;
+}
+
+body.dark-theme .subtasks-container {
+  background: rgba(15, 23, 42, 0.5);
+  border-color: #334155;
+}
